@@ -1,0 +1,107 @@
+{
+  "protocol_version": "V14.2",
+  "parent_version": "V14.1",
+  "created_at": "2026-12-11",
+  "locked_before_execution": true,
+  "description": "KAEL V14.2 uses five methods, five oracle families and two noise levels. The phase classifier uses observed Er-In-Cl records. See README.md for the scope of the phase check.",
+  "hard_rules": {
+    "kael_formula_only_original_exponential": true,
+    "kael_refit_all_params_each_round_from_observed_only": true,
+    "forbid_paper_constants_1.7600_1.7620_0.20": true,
+    "forbid_full_47_data_fit_in_kael": true,
+    "rng_policy": "numpy.random.SeedSequence(master_seed).spawn() hierarchy; zero seed+round reuse",
+    "raw_data_read_only": true,
+    "oracle_no_kael_import_or_formula": true
+  },
+  "raw_data": {
+    "literature_36": {
+      "path": "v14_2/data/raw_literature_36.csv",
+      "records": 36,
+      "hcp": 23,
+      "ccp": 13,
+      "sha256": "ca9acbdb8f0880064aae570d2be05b0d7756738cfa756004bd2e3153b276cfd9"
+    },
+    "all_measured_47": {
+      "path": "v14_2/data/raw_all_47.csv",
+      "records": 47,
+      "hcp": 25,
+      "ccp": 22,
+      "sha256": "430c5ea0b54280fca8b5278046eaecab3544fb09fb147e23a0520f9bac7b9206"
+    },
+    "candidate_pool_570": {
+      "path": "v14_2/data/candidate_pool_570.csv",
+      "records": 570,
+      "sha256": "9231dbff3cab71d64b0a24a6acecda9c0f6b01c9b2313b44996b5dedacb22c83"
+    }
+  },
+  "starting_point": {
+    "literature_records": 36,
+    "initial_end_members": [
+      "Li3-Er1/1",
+      "Li3-Er0/1"
+    ],
+    "rounds": 8,
+    "batch_size": 2,
+    "candidate_pool_size": 570,
+    "phase_classifier": "Exact measured labels for observed/measured compositions; LogisticRegression(C=10.0, class_weight='balanced', max_iter=1000) on standardized (x_Er, nv) of currently observed Er-In-Cl records for unmeasured candidates."
+  },
+  "oracles": {
+    "families": [
+      "GP_RBF",
+      "GP_RQ",
+      "GP_Matern52",
+      "RandomForest",
+      "GradientBoosting"
+    ],
+    "bootstrap_replicates_per_family": 30,
+    "fixed_full_data_descriptive_surface_per_family": 1,
+    "noise_levels": [
+      "noise0 (0%)",
+      "noise5 (5% multiplicative Gaussian)"
+    ],
+    "total_conditions": 10
+  },
+  "methods": [
+    "KAEL",
+    "KAEL_no_formula",
+    "KAEL_no_AL",
+    "GP_EI",
+    "Random"
+  ],
+  "metrics": {
+    "primary_rounds": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "primary_metric": "normalized_simple_regret = (f_star - best_true) / (f_star - f_init)",
+    "secondary_metrics": [
+      "relative_regret_to_ceiling",
+      "top1pct_hits",
+      "reached_top1pct",
+      "global_opt_hits",
+      "reached_global_opt",
+      "ceiling_pred_error"
+    ]
+  },
+  "statistics": {
+    "paired_unit": "Bootstrap oracle surface b in 0..29 (n=30 pairs per condition)",
+    "comparisons": [
+      "KAEL vs KAEL_no_formula",
+      "KAEL vs KAEL_no_AL",
+      "KAEL vs GP_EI",
+      "KAEL vs Random"
+    ],
+    "hypothesis_test": "Two-sided Wilcoxon signed-rank test (zero_method='wilcox')",
+    "multiple_comparison_correction": "Holm-Bonferroni across the 4 pairwise comparisons (3 for ceiling_pred_error) within each (condition, metric, round)",
+    "confidence_interval": "Paired bootstrap 95% percentile CI (B=10000 resamples)",
+    "significance_alpha": 0.05
+  },
+  "rng": {
+    "master_seed": 2026121014,
+    "mechanism": "numpy.random.SeedSequence(master_seed).spawn() tree"
+  },
+  "source_protocol_sha256": "b8e782984bc88f2d478271843c3e3b282965e3eab06e14ff08fecb558e0e8aa0",
+  "public_copy_note": "Descriptive metadata clarified for distribution. The source hash refers to the original analysis protocol."
+}
